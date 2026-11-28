@@ -1,7 +1,7 @@
 #ifndef NANOVG_QJS_H
 #define NANOVG_QJS_H
 
-#include <quickjs.h>
+#include <quickjs-compat.h>
 
 #define NVGJS_DECL(class, fn) \
   static JSValue nvgjs_##class##_##fn(JSContext* ctx, JSValueConst this_obj, int argc, JSValueConst argv[], int magic)

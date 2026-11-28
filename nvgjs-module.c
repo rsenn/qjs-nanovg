@@ -2668,7 +2668,7 @@ nvgjs_init(JSContext* ctx, JSModuleDef* m) {
   js_float32array_proto = JS_GetPropertyStr(ctx, js_float32array_ctor, "prototype");
   JS_FreeValue(ctx, global);
 
-  JS_NewClassID(&nvgjs_context_class_id);
+  JS_NewClassID(JS_GetRuntime(ctx), &nvgjs_context_class_id);
   JS_NewClass(JS_GetRuntime(ctx), nvgjs_context_class_id, &nvgjs_context_class);
 
   context_proto = JS_NewObjectProto(ctx, JS_NULL);
@@ -2690,7 +2690,7 @@ nvgjs_init(JSContext* ctx, JSModuleDef* m) {
   // JS_SetConstructor(ctx, transform_ctor, transform_proto);
   JS_SetModuleExport(ctx, m, "Transform", transform_ctor);
 
-  JS_NewClassID(&nvgjs_paint_class_id);
+  JS_NewClassID(JS_GetRuntime(ctx), &nvgjs_paint_class_id);
   JS_NewClass(JS_GetRuntime(ctx), nvgjs_paint_class_id, &nvgjs_paint_class);
 
   paint_proto = JS_NewObject(ctx);
@@ -2700,7 +2700,7 @@ nvgjs_init(JSContext* ctx, JSModuleDef* m) {
   // JS_SetConstructor(ctx, paint_class, paint_proto);
   JS_SetModuleExport(ctx, m, "Paint", paint_class);
 
-  JS_NewClassID(&nvgjs_framebuffer_class_id);
+  JS_NewClassID(JS_GetRuntime(ctx), &nvgjs_framebuffer_class_id);
   JS_NewClass(JS_GetRuntime(ctx), nvgjs_framebuffer_class_id, &nvgjs_framebuffer_class);
 
   framebuffer_proto = JS_NewObjectProto(ctx, JS_NULL);

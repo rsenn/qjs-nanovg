@@ -4,7 +4,7 @@
 #ifndef NVGJS_UTILS_H
 #define NVGJS_UTILS_H
 
-#include <quickjs.h>
+#include <quickjs-compat.h>
 #include <cutils.h>
 
 /**
