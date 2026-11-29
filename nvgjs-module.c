@@ -1,6 +1,13 @@
 #ifdef NANOVG_GLEW
 #include <GL/glew.h>
 #endif
+/* nanovg_gl.h declares no GL types or entry points of its own: GLES builds get them from the GLES headers */
+#if defined(NANOVG_GLES3_IMPLEMENTATION)
+#include <GLES3/gl3.h>
+#elif defined(NANOVG_GLES2_IMPLEMENTATION)
+#include <GLES2/gl2.h>
+#include <GLES2/gl2ext.h>
+#endif
 
 #include "nanovg.h"
 #include "nanovg_gl.h"
@@ -760,6 +767,72 @@ NVGJS_DECL(func, ImageHandleGL3) {
 
   return JS_NewUint32(ctx, nvglImageHandleGL3(nvg, imageHandle));
 }
+#endif
+
+/* GLES: nanovg_gl.h compiles one backend, picked by NANOVG_{GL2,GL3,GLES2,GLES3}_IMPLEMENTATION, so a build has either
+ * the Create/Delete/...GL3 functions above or these (no GLEW: the context's GLES library provides the entry points) */
+#define NVGJS_GLES_FUNCS(V) \
+  NVGJS_DECL(func, CreateGLES##V) { \
+    int32_t flags = 0; \
+\
+    if(argc < 1) \
+      return JS_ThrowInternalError(ctx, "need 1 arguments"); \
+\
+    if(JS_ToInt32(ctx, &flags, argv[0])) \
+      return JS_EXCEPTION; \
+\
+    return nvgjs_context_wrap(ctx, context_proto, nvgCreateGLES##V(flags)); \
+  } \
+\
+  NVGJS_DECL(func, DeleteGLES##V) { \
+    NVGJS_CONTEXT(argv[0]); \
+\
+    if(nvg) { \
+      nvgDeleteGLES##V(nvg); \
+      JS_SetOpaque(argv[0], 0); \
+    } \
+\
+    return JS_UNDEFINED; \
+  } \
+\
+  NVGJS_DECL(func, CreateImageFromHandleGLES##V) { \
+    NVGJS_CONTEXT(argv[0]); \
+\
+    uint32_t textureId; \
+    int32_t w, h, imageFlags; \
+\
+    if(JS_ToUint32(ctx, &textureId, argv[1])) \
+      return JS_EXCEPTION; \
+\
+    if(JS_ToInt32(ctx, &w, argv[2])) \
+      return JS_EXCEPTION; \
+\
+    if(JS_ToInt32(ctx, &h, argv[3])) \
+      return JS_EXCEPTION; \
+\
+    if(JS_ToInt32(ctx, &imageFlags, argv[4])) \
+      return JS_EXCEPTION; \
+\
+    return JS_NewInt32(ctx, nvglCreateImageFromHandleGLES##V(nvg, textureId, w, h, imageFlags)); \
+  } \
+\
+  NVGJS_DECL(func, ImageHandleGLES##V) { \
+    NVGJS_CONTEXT(argv[0]); \
+\
+    int32_t imageHandle; \
+\
+    if(JS_ToInt32(ctx, &imageHandle, argv[1])) \
+      return JS_EXCEPTION; \
+\
+    return JS_NewUint32(ctx, nvglImageHandleGLES##V(nvg, imageHandle)); \
+  }
+
+#ifdef NANOVG_GLES2
+NVGJS_GLES_FUNCS(2)
+#endif
+
+#ifdef NANOVG_GLES3
+NVGJS_GLES_FUNCS(3)
 #endif
 
 NVGJS_DECL(func, CreateFramebuffer) {
@@ -2435,6 +2508,18 @@ static const JSCFunctionListEntry nvgjs_funcs[] = {
  NVGJS_FUNC(DeleteGL3, 1),
  NVGJS_FUNC(CreateImageFromHandleGL3, 5),
  NVGJS_FUNC(ImageHandleGL3, 2),
+#endif
+#ifdef NANOVG_GLES2
+ NVGJS_FUNC(CreateGLES2, 1),
+ NVGJS_FUNC(DeleteGLES2, 1),
+ NVGJS_FUNC(CreateImageFromHandleGLES2, 5),
+ NVGJS_FUNC(ImageHandleGLES2, 2),
+#endif
+#ifdef NANOVG_GLES3
+ NVGJS_FUNC(CreateGLES3, 1),
+ NVGJS_FUNC(DeleteGLES3, 1),
+ NVGJS_FUNC(CreateImageFromHandleGLES3, 5),
+ NVGJS_FUNC(ImageHandleGLES3, 2),
 #endif
 
  NVGJS_FLAG(STENCIL_STROKES),

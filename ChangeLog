@@ -219,3 +219,4 @@
 
 	* ChangeLog [new]:
 	This file.
+	* nanovg GLES backend: -DNANOVG_GL_API=GL3|GLES3|GLES2 (default GLES3 on Android, GL3 elsewhere); the module exports CreateGLES2/3, DeleteGLES2/3, CreateImageFromHandleGLES2/3, ImageHandleGLES2/3 instead of the GL3 set, no GLEW (2026-11-29)

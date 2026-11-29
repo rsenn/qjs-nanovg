@@ -28,7 +28,23 @@ if(VISIBILITY_HIDDEN)
   set(MODULE_COMPILE_FLAGS ${MODULE_COMPILE_FLAGS} "-fvisibility=hidden")
 endif(VISIBILITY_HIDDEN)
 
-find_glew()
+# which NanoVG backend is compiled into the module: GL3 (desktop OpenGL 3, through GLEW), or GLES3 / GLES2 (the
+# EGL/GLES library of the system, no GLEW). Android has no desktop GL, so GLES3 is its default.
+if(ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "Android")
+  set(_nanovg_gl_api_default GLES3)
+else()
+  set(_nanovg_gl_api_default GL3)
+endif()
+set(NANOVG_GL_API ${_nanovg_gl_api_default} CACHE STRING "NanoVG backend: GL3, GLES3 or GLES2")
+set_property(CACHE NANOVG_GL_API PROPERTY STRINGS GL3 GLES3 GLES2)
+if(NOT NANOVG_GL_API MATCHES "^(GL3|GLES3|GLES2)$")
+  message(FATAL_ERROR "NANOVG_GL_API must be GL3, GLES3 or GLES2, not '${NANOVG_GL_API}'")
+endif()
+message(STATUS "NanoVG backend: ${NANOVG_GL_API}")
+
+if(NANOVG_GL_API STREQUAL "GL3")
+  find_glew()
+endif(NANOVG_GL_API STREQUAL "GL3")
 find_glfw()
 
 find_quickjs()
@@ -39,18 +55,25 @@ link_directories(${GLEW_LIBRARY_DIR} ${QUICKJS_LIBRARY_DIR})
 
 # qjs-nanovg (nanovg.so, BUILD_SHARED) and qjs-nanovg-static (quickjs-nanovg.a plus
 # quickjs-nanovg.module.cmake, BUILD_STATIC) from make_module().
-if(WIN32)
+if(NOT NANOVG_GL_API STREQUAL "GL3")
+  # GLES: the GLES library and EGL of the system (the NDK's or the target sysroot's), by full path
+  if(NANOVG_GL_API STREQUAL "GLES3")
+    find_library(NANOVG_GLES_LIBRARY NAMES GLESv3 GLESv2 REQUIRED)
+  else()
+    find_library(NANOVG_GLES_LIBRARY NAMES GLESv2 REQUIRED)
+  endif()
+  find_library(NANOVG_EGL_LIBRARY NAMES EGL REQUIRED)
+  set(nanovg_LIBRARIES ${NANOVG_GLES_LIBRARY} ${NANOVG_EGL_LIBRARY})
+  set(nanovg_LIBRARIES_static ${nanovg_LIBRARIES})
+elseif(WIN32)
   # never the host's pkg-config GLEW (-lGL -lX11 -lGLU): use the MinGW sysroot's glew32 + opengl32
   set(nanovg_LIBRARIES ${GLEW_LIBRARY} opengl32)
-else(WIN32)
-  set(nanovg_LIBRARIES ${GLEW_LIBRARY} OpenGL::GL)
-endif(WIN32)
-# the static module's link line is exported to other configures: plain paths, no imported targets
-if(WIN32)
   set(nanovg_LIBRARIES_static ${GLEW_LIBRARY} opengl32)
-else(WIN32)
+else()
+  set(nanovg_LIBRARIES ${GLEW_LIBRARY} OpenGL::GL)
+  # the static module's link line is exported to other configures: plain paths, no imported targets
   set(nanovg_LIBRARIES_static ${GLEW_LIBRARY} ${OPENGL_LIBRARIES})
-endif(WIN32)
+endif()
 
 make_module(
   nanovg
@@ -62,10 +85,14 @@ make_module(
 foreach(_t qjs-nanovg qjs-nanovg-static)
   if(TARGET ${_t})
     target_include_directories(${_t} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/nanovg/src ${QUICKJS_INCLUDE_DIR})
-    target_compile_definitions(${_t} PRIVATE NANOVG_GLEW=1 NANOVG_GL3_IMPLEMENTATION=1)
-    if(GLEW_BUILT_STATIC)
-      target_compile_definitions(${_t} PRIVATE GLEW_STATIC)
-    endif(GLEW_BUILT_STATIC)
+    if(NANOVG_GL_API STREQUAL "GL3")
+      target_compile_definitions(${_t} PRIVATE NANOVG_GLEW=1 NANOVG_GL3_IMPLEMENTATION=1)
+      if(GLEW_BUILT_STATIC)
+        target_compile_definitions(${_t} PRIVATE GLEW_STATIC)
+      endif(GLEW_BUILT_STATIC)
+    else()
+      target_compile_definitions(${_t} PRIVATE NANOVG_${NANOVG_GL_API}_IMPLEMENTATION=1)
+    endif()
   endif(TARGET ${_t})
 endforeach(_t)
 
@@ -95,7 +122,9 @@ if(BUILD_WEB)
 endif(BUILD_WEB)
 
 include_directories(nanovg/src)
-if(BUILD_EXAMPLE)
+if(BUILD_EXAMPLE AND NOT NANOVG_GL_API STREQUAL "GL3")
+  message(STATUS "nanovg_example is OpenGL 3 + GLEW only: skipped for ${NANOVG_GL_API}")
+elseif(BUILD_EXAMPLE)
   add_executable(
     nanovg_example
     nanovg/example/example_gl3.c nanovg/example/perf.c nanovg/example/demo.c
@@ -106,7 +135,7 @@ if(BUILD_EXAMPLE)
 
   add_custom_target(run_example COMMAND ${CMAKE_CURRENT_BINARY_DIR}/nanovg_example
                     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/nanovg/example)
-endif(BUILD_EXAMPLE)
+endif()
 
 file(GLOB MARKDOWN_DOCS doc/*.md)
 md2html(${MARKDOWN_DOCS})
