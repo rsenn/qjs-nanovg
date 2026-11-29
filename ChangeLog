@@ -221,3 +221,4 @@
 	This file.
 	* nanovg GLES backend: -DNANOVG_GL_API=GL3|GLES3|GLES2 (default GLES3 on Android, GL3 elsewhere); the module exports CreateGLES2/3, DeleteGLES2/3, CreateImageFromHandleGLES2/3, ImageHandleGLES2/3 instead of the GL3 set, no GLEW (2026-11-29)
 	* lib/canvas2d.js: platform seam, globalThis.CANVAS2D_PLATFORM = { os, glfw, dom } replaces the desktop glfw/os/dom modules when set (Android app, js-engines android-app/); the context is created with CreateGL3 or, in a GLES build, CreateGLES3 (2026-11-29)
+* cmake/FindGLEW.cmake, cmake/BuildGLEW.cmake, CMakeLists.txt: with a CMAKE_SYSROOT GLEW is searched in the sysroot only (the host libGLEW.so and /usr/include no longer leak in) and built from source when absent; the build no longer stops on a stale empty GLEW_LIBRARY; GLEW_NO_GLU is defined when GL/glu.h is missing (2026-11-29)

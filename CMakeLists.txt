@@ -82,6 +82,9 @@ make_module(
   nanovg/src/nanovg.h
   nanovg/src/nanovg_gl.h)
 
+include(CheckIncludeFile)
+check_include_file(GL/glu.h NANOVG_HAVE_GLU_H)
+
 foreach(_t qjs-nanovg qjs-nanovg-static)
   if(TARGET ${_t})
     target_include_directories(${_t} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/nanovg/src ${QUICKJS_INCLUDE_DIR})
@@ -90,6 +93,10 @@ foreach(_t qjs-nanovg qjs-nanovg-static)
       if(GLEW_BUILT_STATIC)
         target_compile_definitions(${_t} PRIVATE GLEW_STATIC)
       endif(GLEW_BUILT_STATIC)
+      # glew.h includes GL/glu.h; NanoVG does not use GLU, so a sysroot without libglu-dev needs no GLU
+      if(NOT NANOVG_HAVE_GLU_H)
+        target_compile_definitions(${_t} PRIVATE GLEW_NO_GLU)
+      endif(NOT NANOVG_HAVE_GLU_H)
     else()
       target_compile_definitions(${_t} PRIVATE NANOVG_${NANOVG_GL_API}_IMPLEMENTATION=1)
     endif()

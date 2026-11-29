@@ -52,6 +52,8 @@ macro(build_glew)
   endforeach(_glew_step)
 
   unset(GLEW_LIBRARY CACHE)
+  # find_glew() may have left a plain (empty) GLEW_LIBRARY behind, which stops find_library() below
+  unset(GLEW_LIBRARY)
   find_library(GLEW_LIBRARY NAMES GLEW glew32 libglew32 PATHS "${GLEW_BUILD_PREFIX}/lib" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
   if(NOT GLEW_LIBRARY)
     message(FATAL_ERROR "GLEW was built but no library found in ${GLEW_BUILD_PREFIX}/lib")

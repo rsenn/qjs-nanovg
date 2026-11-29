@@ -17,7 +17,13 @@ macro(find_glew)
   endif(WIN32)
 
   # GLEW static library
-  find_library(GLEW_LIBRARY NAMES ${GLEW_LIB_NAMES} DOC "GLEW library" CMAKE_FIND_ROOT_PATH_BOTH)
+  # with a CMAKE_SYSROOT only the sysroot is searched: BOTH would pick the host's libGLEW.so (and
+  # /usr/include, which has no business in a sysroot build) instead of building GLEW below
+  if(CMAKE_SYSROOT)
+    find_library(GLEW_LIBRARY NAMES ${GLEW_LIB_NAMES} DOC "GLEW library")
+  else(CMAKE_SYSROOT)
+    find_library(GLEW_LIBRARY NAMES ${GLEW_LIB_NAMES} DOC "GLEW library" CMAKE_FIND_ROOT_PATH_BOTH)
+  endif(CMAKE_SYSROOT)
 
   if(NOT GLEW_LIBRARY AND NOT WIN32)
     if(NOT PKG_CONFIG_FOUND)
