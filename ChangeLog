@@ -220,3 +220,4 @@
 	* ChangeLog [new]:
 	This file.
 	* nanovg GLES backend: -DNANOVG_GL_API=GL3|GLES3|GLES2 (default GLES3 on Android, GL3 elsewhere); the module exports CreateGLES2/3, DeleteGLES2/3, CreateImageFromHandleGLES2/3, ImageHandleGLES2/3 instead of the GL3 set, no GLEW (2026-11-29)
+	* lib/canvas2d.js: platform seam, globalThis.CANVAS2D_PLATFORM = { os, glfw, dom } replaces the desktop glfw/os/dom modules when set (Android app, js-engines android-app/); the context is created with CreateGL3 or, in a GLES build, CreateGLES3 (2026-11-29)

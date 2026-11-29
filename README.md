@@ -106,7 +106,7 @@ Vector arguments are flexible: a `Float32Array`, a plain array, an iterable, or 
 qjsm examples/planets.js
 ```
 
-`lib/canvas2d.js` is a thin `CanvasRenderingContext2D` emulation on top of `nanovg`, `glfw` and `dom`, so scripts written for the browser canvas can run under `qjsm`. Its header lists the known gaps.
+`lib/canvas2d.js` is a thin `CanvasRenderingContext2D` emulation on top of `nanovg`, `glfw` and `dom`, so scripts written for the browser canvas can run under `qjsm`. Its header lists the known gaps.  A host can run it on another platform by setting `globalThis.CANVAS2D_PLATFORM = { os, glfw, dom }` before the import (the header says what each needs); the js-engines Android app does.
 
 ## Browser version
 
