@@ -19,13 +19,13 @@
   <details class="siblings">
     <summary>qjs-*</summary>
     <ul>
-      <li><a href="../qjs-ffi/index.html"><span class="sibmark">ffi</span> <b>qjs-ffi</b><small>Call any C library from QuickJS</small></a></li>
-      <li><a href="../qjs-lws/index.html"><span class="sibmark">{ }</span> <b>qjs-lws</b><small>libwebsockets bindings for QuickJS</small></a></li>
-      <li><a href="../qjs-modules/index.html"><span class="sibmark">{ }</span> <b>qjs-modules</b><small>The standard library QuickJS deserves</small></a></li>
-      <li><a href="../qjs-nanovg/index.html" aria-current="true"><span class="sibmark">NanoVG</span> <b>qjs-nanovg</b><small>Canvas-style 2D vector graphics for QuickJS</small></a></li>
-      <li><a href="../qjs-opencv/index.html"><span class="sibmark">{ }</span> <b>qjs-opencv</b><small>OpenCV bindings for QuickJS</small></a></li>
+      <li><a href="../qjs-ffi/index.html"><span class="sibmark">ƛ</span> <b>qjs-ffi</b><small>Call any C library from QuickJS</small></a></li>
+      <li><a href="../qjs-lws/index.html"><span class="sibmark">🗲</span> <b>qjs-lws</b><small>libwebsockets bindings for QuickJS</small></a></li>
+      <li><a href="../qjs-modules/index.html"><span class="sibmark">∪</span> <b>qjs-modules</b><small>The standard library QuickJS deserves</small></a></li>
+      <li><a href="../qjs-nanovg/index.html" aria-current="true"><span class="sibmark">🖌</span> <b>qjs-nanovg</b><small>Canvas-style 2D vector graphics for QuickJS</small></a></li>
+      <li><a href="../qjs-opencv/index.html"><span class="sibmark">⏿</span> <b>qjs-opencv</b><small>OpenCV bindings for QuickJS</small></a></li>
       <li><a href="../qjs-ort/index.html"><span class="sibmark">∿</span> <b>qjs-ort</b><small>ONNX Runtime for QuickJS</small></a></li>
-      <li><a href="../qjs-sound/index.html"><span class="sibmark">♪</span> <b>qjs-sound</b><small>Web Audio and audio libraries for QuickJS</small></a></li>
+      <li><a href="../qjs-sound/index.html"><span class="sibmark">🎘</span> <b>qjs-sound</b><small>Web Audio and audio libraries for QuickJS</small></a></li>
     </ul>
   </details>
   <div class="search">
@@ -97,7 +97,7 @@
 <h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2>
 <div class="tablewrap"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><code>examples/planets.js</code></td><td>Animated orbits with transforms, save/restore and image patterns. The quickest check that the module works.</td></tr><tr><td><code>examples/curve-editor.js</code></td><td>Interactive editor for lines, quadratic and cubic Béziers, with text buttons.</td></tr><tr><td><code>examples/polyline-editor.js</code></td><td>Interactive polyline editor.</td></tr><tr><td><code>examples/forex.js</code></td><td>Candlestick chart driven by a simulated price feed.</td></tr><tr><td><code>examples/emerald-run/</code></td><td>A small tile-based dungeon crawler built on <code>engine2d.js</code> (<code>qjsm --std emerald.js</code>).</td></tr></tbody></table></div>
 <div class="codeblock" data-lang="sh"><pre><code class="language-sh"><span class="t-id">qjsm</span> <span class="t-id">examples</span>/<span class="t-id">planets.js</span></code></pre></div>
-<p><code>lib/canvas2d.js</code> is a thin <code>CanvasRenderingContext2D</code> emulation on top of <code>nanovg</code>, <code>glfw</code> and <code>dom</code>, so scripts written for the browser canvas can run under <code>qjsm</code>. Its header lists the known gaps.</p>
+<p><code>lib/canvas2d.js</code> is a thin <code>CanvasRenderingContext2D</code> emulation on top of <code>nanovg</code>, <code>glfw</code> and <code>dom</code>, so scripts written for the browser canvas can run under <code>qjsm</code>. Its header lists the known gaps.  A host can run it on another platform by setting <code>globalThis.CANVAS2D_PLATFORM = { os, glfw, dom }</code> before the import (the header says what each needs); the js-engines Android app does.</p>
 <h2 id="browser-version"><a class="anchor" href="#browser-version" aria-hidden="true">#</a>Browser version</h2>
 <p>The same API also runs in the browser: NanoVG compiled to WebAssembly with Emscripten, drawing on WebGL2. It has its own documentation and a live demo, see <a href="docs/web.html">web/README.md</a>.</p>
 <h2 id="source-layout"><a class="anchor" href="#source-layout" aria-hidden="true">#</a>Source layout</h2>
