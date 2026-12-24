@@ -6,6 +6,9 @@ message("Building project [1;31m${PROJECT_NAME}[0m")
 
 set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH TRUE)
 
+if(POLICY CMP0072)
+  cmake_policy(SET CMP0072 NEW) # prefer GLVND over the legacy libGL
+endif()
 include(FindOpenGL)
 if(NOT PKG_CONFIG_FOUND)
   include(FindPkgConfig)
